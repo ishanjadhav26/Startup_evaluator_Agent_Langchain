@@ -3,64 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Startup Evaluator (CrewAI Swarm)</title>
-    <!-- Fonts: Inter for UI, Fira Code for Terminal -->
+    <title>Startup Evaluator — LangChain Pipeline</title>
+    <meta name="description" content="LangChain-powered startup evaluation pipeline. Run intelligent chains to research, analyze, and evaluate your startup idea.">
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Marked.js for parsing markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="grid-background"></div>
+    <!-- Animated network nodes background -->
+    <canvas id="network-canvas"></canvas>
 
     <div class="container">
-        <header class="command-header">
-            <div class="brand">
-                <div class="logo-orb"></div>
-                <h1>CrewAI <span>Commander</span></h1>
+
+        <!-- ── Header ─────────────────────────────────────────────── -->
+        <header class="lc-header">
+            <div class="lc-brand">
+                <div class="lc-logo">
+                    <span class="parrot">🦜</span>
+                    <span class="chain">🔗</span>
+                </div>
+                <div class="lc-title-block">
+                    <h1>LangChain <span class="highlight">Evaluator</span></h1>
+                    <p class="tagline">Startup Intelligence Pipeline</p>
+                </div>
             </div>
-            <div class="system-status">
-                <span class="status-dot online"></span>
-                <span>Swarm Online & Ready</span>
+            <div class="lc-status">
+                <div class="chain-status">
+                    <span class="status-dot pulse"></span>
+                    <span class="status-label">CHAIN READY</span>
+                </div>
+                <div class="chain-steps">
+                    <div class="step-pill active" title="Idea Analysis">Idea</div>
+                    <div class="step-connector"></div>
+                    <div class="step-pill" title="Market Research">Market</div>
+                    <div class="step-connector"></div>
+                    <div class="step-pill" title="Competitor Research">Competitor</div>
+                    <div class="step-connector"></div>
+                    <div class="step-pill" title="SWOT Analysis">SWOT</div>
+                    <div class="step-connector"></div>
+                    <div class="step-pill" title="Strategy">Strategy</div>
+                    <div class="step-connector"></div>
+                    <div class="step-pill" title="Report">Report</div>
+                </div>
             </div>
-            <p class="subtitle">Deploy autonomous agent teams to research, analyze, and evaluate your startup architecture.</p>
         </header>
 
-        <main class="dashboard-grid">
-            <!-- Left Column / Top Section: Mission Input -->
-            <section class="command-panel input-section">
-                <div class="panel-header">
-                    <h2>// MISSION_BRIEFING</h2>
+        <main class="lc-main">
+
+            <!-- ── Input Panel ───────────────────────────────────────── -->
+            <section class="lc-card input-card">
+                <div class="lc-card-header">
+                    <div class="card-label">
+                        <span class="node-icon">◈</span>
+                        <span>CHAIN INPUT</span>
+                    </div>
+                    <span class="card-tag">PromptTemplate</span>
                 </div>
-                <div class="panel-body">
+                <div class="lc-card-body">
                     <form id="evaluation-form">
                         <div class="input-group">
-                            <label for="startup-idea">DEFINE STARTUP PARAMETERS</label>
-                            <textarea id="startup-idea" placeholder="e.g. AI-powered interview preparation platform for college students..." required></textarea>
+                            <label for="startup-idea">
+                                <span class="label-arrow">▶</span>
+                                human_message_input
+                            </label>
+                            <textarea
+                                id="startup-idea"
+                                placeholder="Describe your startup idea... e.g. An AI-powered interview preparation platform for college students that adapts to their weaknesses."
+                                required
+                            ></textarea>
+                            <div class="input-meta">
+                                <span class="meta-tag">input_variables: ["startup_idea"]</span>
+                                <span class="meta-tag">chain_type: sequential</span>
+                            </div>
                         </div>
-                        <button type="submit" id="submit-btn" class="deploy-btn">
-                            <span class="btn-text">DEPLOY SWARM</span>
+                        <button type="submit" id="submit-btn" class="lc-run-btn">
+                            <span class="btn-icon">▶</span>
+                            <span class="btn-text">EXECUTE CHAIN</span>
                             <div class="spinner hidden"></div>
                         </button>
                     </form>
                 </div>
             </section>
 
-            <!-- Right Column / Middle Section: Agent Terminal -->
-            <section id="progress-section" class="command-panel hidden">
-                <div class="panel-header">
-                    <h2>// AGENT_EXECUTION_LOG</h2>
-                    <span id="status-badge" class="badge running">EXECUTING...</span>
+            <!-- ── Trace Panel ───────────────────────────────────────── -->
+            <section id="progress-section" class="lc-card trace-card hidden">
+                <div class="lc-card-header">
+                    <div class="card-label">
+                        <span class="node-icon">◈</span>
+                        <span>LANGSMITH TRACE</span>
+                    </div>
+                    <span id="status-badge" class="badge running">RUNNING</span>
                 </div>
-                <div class="panel-body">
-                    <div class="terminal-container">
-                        <div class="terminal-header">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                            <span class="terminal-title">bash — CrewAI-Swarm-Task</span>
+                <div class="lc-card-body">
+                    <div class="trace-container">
+                        <div class="trace-toolbar">
+                            <span class="trace-tab active">Run Output</span>
+                            <span class="trace-tab">Chain Steps</span>
+                            <div class="trace-spacer"></div>
+                            <span class="trace-meta">LangSmith · Live Tracing</span>
                         </div>
                         <div class="terminal" id="terminal-output">
                             <!-- Logs will be appended here -->
@@ -69,20 +113,77 @@
                 </div>
             </section>
 
-            <!-- Bottom Section: Final Output -->
-            <section id="report-section" class="command-panel full-width hidden">
-                <div class="panel-header">
-                    <h2>// INTELLIGENCE_DOSSIER</h2>
+            <!-- ── Output Panel ──────────────────────────────────────── -->
+            <section id="report-section" class="lc-card output-card hidden">
+                <div class="lc-card-header">
+                    <div class="card-label">
+                        <span class="node-icon">◈</span>
+                        <span>CHAIN OUTPUT</span>
+                    </div>
+                    <span class="card-tag">StrOutputParser</span>
                 </div>
-                <div class="panel-body">
+                <div class="lc-card-body">
                     <div id="report-content" class="markdown-body">
                         <!-- Markdown will be rendered here -->
                     </div>
                 </div>
             </section>
+
         </main>
     </div>
 
     <script src="/static/script.js"></script>
+    <script>
+        // Animated network nodes background
+        const canvas = document.getElementById('network-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const nodes = Array.from({ length: 40 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            r: Math.random() * 2 + 1,
+        }));
+
+        function drawNetwork() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < nodes.length; i++) {
+                nodes[i].x += nodes[i].vx;
+                nodes[i].y += nodes[i].vy;
+                if (nodes[i].x < 0 || nodes[i].x > canvas.width) nodes[i].vx *= -1;
+                if (nodes[i].y < 0 || nodes[i].y > canvas.height) nodes[i].vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.5)';
+                ctx.fill();
+
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.strokeStyle = `rgba(34, 197, 94, ${0.08 * (1 - dist / 130)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(drawNetwork);
+        }
+
+        drawNetwork();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
 </body>
 </html>
